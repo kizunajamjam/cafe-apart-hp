@@ -1,0 +1,210 @@
+/* =========================================================================
+   cafe apart - New Year (正月版)
+   body.newyear や ny- で始まるパーツは、期間中だけ newyear.js が追加する。
+   期間外は何も追加されないので、このファイルは読み込まれても見た目に影響しない。
+   色は夜明け前の藍・金箔のゴールド・生成りの白に、差し色の紅だけ。
+   ========================================================================= */
+
+:root {
+    --ny-gold: #c9ad73;
+    --ny-gold-light: #eadcb6;
+    --ny-ink: #1c2638;
+    --ny-red: #a33a45;   /* 紅。差し色としてだけ使う */
+    --ny-white: #f3eee4;
+}
+
+/* ---------- 全体の色 ---------- */
+
+body.newyear #progress-bar {
+    background: linear-gradient(90deg, var(--ny-red), var(--ny-gold));
+}
+
+body.newyear ::selection {
+    background: var(--ny-ink);
+    color: var(--ny-gold-light);
+}
+
+/* ヒーローの写真に、夜明けの空気 (上は藍、下はほんのり暁の金色) を重ねる */
+.ny-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(rgba(20, 28, 48, 0.55), rgba(20, 28, 48, 0.25) 50%, rgba(120, 80, 50, 0.32));
+}
+
+/* 流れる帯も藍に */
+body.newyear .news-ticker {
+    background: var(--ny-ink);
+    color: #ece6d8;
+}
+.ny-news {
+    color: var(--ny-gold);
+    letter-spacing: 0.15em;
+}
+
+/* ---------- 金箔 ---------- */
+
+.ny-gold {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* ---------- 水引 (ヒーローの上端) ---------- */
+
+.ny-mizuhiki {
+    position: absolute;
+    top: 64px;          /* ヘッダーの下 */
+    left: 0;
+    right: 0;
+    height: 30px;
+    z-index: 7;
+    pointer-events: none;
+    line-height: 0;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+.ny-mizuhiki svg { width: 100%; height: 30px; display: block; }
+@media (max-width: 768px) {
+    .ny-mizuhiki { top: 56px; height: 22px; }
+    .ny-mizuhiki svg { height: 22px; }
+}
+
+/* ---------- あいさつ (謹賀新年 / 良いお年を) ---------- */
+
+.ny-greeting {
+    margin-top: 2.6rem;
+    text-align: center;
+    color: var(--ny-gold-light);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.ny-greeting-sun {
+    display: block;
+    width: 56px;
+    margin: 0 auto 0.7rem;
+    color: var(--ny-gold);
+    line-height: 0;
+    filter: drop-shadow(0 3px 8px rgba(10, 20, 32, 0.55));
+    animation: ny-rise 6s ease-in-out infinite;
+}
+.ny-greeting-sun svg { width: 100%; height: auto; display: block; }
+.ny-greeting-ja {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 400;
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+    letter-spacing: 0.5em;
+    margin-right: -0.5em;   /* 字間の分だけ右にずれるのを戻して中央に */
+}
+/* 年末の「良いお年をお迎えください」は長いので字間を詰める */
+body.ny-yearend .ny-greeting-ja {
+    letter-spacing: 0.3em;
+    margin-right: -0.3em;
+}
+.ny-greeting-en {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 0.6rem;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 1.6vw, 1.05rem);
+    letter-spacing: 0.12em;
+    opacity: 0.9;
+}
+.ny-line {
+    width: 40px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
+}
+
+/* お日さまがほんの少しだけ昇り沈みする */
+@keyframes ny-rise {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+/* ---------- 梅 (見出し・ロゴ・読み込み画面) ---------- */
+
+.ny-title-plum {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    width: 16px;
+    margin-left: -8px;
+    color: var(--ny-gold);
+    line-height: 0;
+}
+/* Concept は左揃えなので、梅も左端に揃える */
+.concept-text .section-title .ny-title-plum {
+    left: 0;
+    margin-left: 0;
+}
+
+body.newyear .header .logo { position: relative; }
+
+.ny-logo-plum {
+    position: absolute;
+    top: -3px;
+    right: -12px;
+    width: 10px;
+    color: var(--ny-gold);
+    line-height: 0;
+    animation: ny-twinkle 3.5s ease-in-out infinite;
+}
+
+.ny-loader-plum {
+    display: block;
+    width: 13px;
+    margin: 6px auto 0;
+    color: var(--ny-gold);
+    line-height: 0;
+    animation: ny-twinkle 2s ease-in-out infinite;
+}
+
+.ny-title-plum svg,
+.ny-logo-plum svg,
+.ny-loader-plum svg { width: 100%; height: auto; display: block; }
+
+@keyframes ny-twinkle {
+    0%, 100% { opacity: 0.4; transform: scale(0.88); }
+    50% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- フッター ---------- */
+
+.ny-footer {
+    margin-bottom: 18px;
+    color: var(--ny-gold);
+}
+.ny-footer-fan {
+    display: block;
+    width: 34px;
+    margin: 0 auto 10px;
+    line-height: 0;
+}
+.ny-footer-fan svg { width: 100%; height: auto; }
+.ny-footer-main {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    margin-right: -0.4em;
+}
+.ny-footer-sub {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+}
+
+/* ---------- 動きを減らす設定の人には動きを止める ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-greeting-sun,
+    .ny-logo-plum,
+    .ny-loader-plum { animation: none; }
+}
