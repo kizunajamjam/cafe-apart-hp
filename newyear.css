@@ -38,7 +38,7 @@ body.newyear ::selection {
     position: relative;
     max-width: 740px;
     margin: 0 auto;
-    padding: 56px 48px 44px;
+    padding: 56px 48px 60px;
     text-align: center;
     background: #fbf8f1;
     border-radius: 4px;
@@ -55,12 +55,34 @@ body.newyear ::selection {
 }
 .ny-letter-plum {
     display: block;
-    width: 16px;
+    width: 22px;
     margin: 0 auto 12px;
     color: var(--ny-gold);
     line-height: 0;
 }
 .ny-letter-plum svg { width: 100%; height: auto; display: block; }
+
+/* カードの角の梅の枝 (左上と、180度回した右下) */
+.ny-letter-branch {
+    position: absolute;
+    width: 150px;
+    line-height: 0;
+    pointer-events: none;
+}
+.ny-letter-branch svg { width: 100%; height: auto; display: block; }
+.ny-branch-tl {
+    left: 0;
+    top: 0;
+    transform: scaleY(-1);   /* 角から右下へ伸びる向きに */
+}
+.ny-branch-br {
+    right: 0;
+    bottom: 0;
+    transform: scaleX(-1);   /* 角から左上へ伸びる向きに */
+}
+@media (max-width: 768px) {
+    .ny-letter-branch { width: 92px; }
+}
 .ny-letter-label {
     font-family: 'Playfair Display', serif;
     font-style: italic;
@@ -142,7 +164,7 @@ body.newyear ::selection {
 }
 
 @media (max-width: 768px) {
-    .ny-letter-card { padding: 46px 26px 36px; }
+    .ny-letter-card { padding: 50px 26px 70px; }
     .ny-letter-body { font-size: 0.82rem; line-height: 1.9; }
     .ny-letter-body p + p { margin-top: 0.9em; }
 }
@@ -152,9 +174,9 @@ body.newyear ::selection {
 .ny-title-plum {
     position: absolute;
     left: 50%;
-    top: -28px;
-    width: 16px;
-    margin-left: -8px;
+    top: -32px;
+    width: 20px;
+    margin-left: -10px;
     color: var(--ny-gold);
     line-height: 0;
 }
@@ -168,9 +190,9 @@ body.newyear .header .logo { position: relative; }
 
 .ny-logo-plum {
     position: absolute;
-    top: -3px;
-    right: -12px;
-    width: 10px;
+    top: -4px;
+    right: -15px;
+    width: 13px;
     color: var(--ny-gold);
     line-height: 0;
     animation: ny-twinkle 3.5s ease-in-out infinite;
@@ -178,7 +200,7 @@ body.newyear .header .logo { position: relative; }
 
 .ny-loader-plum {
     display: block;
-    width: 13px;
+    width: 16px;
     margin: 6px auto 0;
     color: var(--ny-gold);
     line-height: 0;

@@ -72,6 +72,33 @@
     }
     var PLUM_GOLD = plumSVG('currentColor', 'rgba(255,255,255,.55)');
 
+    // 梅の枝: 細い枝に、紅と金の花・つぼみを散らした線画 (ごあいさつカードの角に置く)
+    var PLUM_BRANCH_SVG = (function () {
+        var flower = function (x, y, r, petal) {
+            var s = '';
+            for (var k = 0; k < 5; k++) {
+                var a = (k * 72 - 90 + x * 7) * Math.PI / 180;   // 花ごとに少し向きを変える
+                s += '<circle cx="' + (x + Math.cos(a) * r * 1.1).toFixed(1) + '" cy="' + (y + Math.sin(a) * r * 1.1).toFixed(1) + '" r="' + r + '"/>';
+            }
+            return '<g fill="' + petal + '">' + s + '</g>' +
+                '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.55).toFixed(1) + '" fill="#e9d29a"/>';
+        };
+        var bud = function (x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>'; };
+        var RED = '#b8434f', GOLD = '#c9ad73';
+        return '<svg viewBox="0 0 140 90" aria-hidden="true">' +
+            '<g fill="none" stroke="#7a6658" stroke-linecap="round">' +
+                '<path d="M0 88 C30 70 52 58 78 40 S118 14 138 6" stroke-width="2"/>' +
+                '<path d="M46 62 C50 48 58 40 70 34" stroke-width="1.3"/>' +
+                '<path d="M96 28 C102 34 110 36 120 36" stroke-width="1.1"/>' +
+            '</g>' +
+            flower(30, 70, 4.6, RED) +
+            flower(72, 32, 4.2, GOLD) +
+            flower(104, 24, 4.6, RED) +
+            flower(56, 52, 3.4, GOLD) +
+            bud(120, 36, 2.4, RED) + bud(132, 9, 2, GOLD) + bud(70, 34, 0.1, GOLD) + bud(14, 80, 2.2, GOLD) +
+            '</svg>';
+    })();
+
     // 扇 (末広がりで縁起が良い)
     var FAN_SVG = (function () {
         var cx = 24, cy = 30, R = 24, r = 8, a0 = 200, a1 = 340, ribs = '';
@@ -116,6 +143,8 @@
         section.innerHTML =
             '<div class="container">' +
                 '<div class="ny-letter-card">' +
+                    '<span class="ny-letter-branch ny-branch-tl" aria-hidden="true">' + PLUM_BRANCH_SVG + '</span>' +
+                    '<span class="ny-letter-branch ny-branch-br" aria-hidden="true">' + PLUM_BRANCH_SVG + '</span>' +
                     '<span class="ny-letter-plum" aria-hidden="true">' + PLUM_GOLD + '</span>' +
                     '<p class="ny-letter-label"></p>' +
                     '<h2 class="ny-letter-title"></h2>' +
