@@ -55,8 +55,8 @@ body.newyear ::selection {
 }
 .ny-letter-plum {
     display: block;
-    width: 20px;
-    margin: 0 auto 14px;
+    width: 16px;
+    margin: 0 auto 12px;
     color: var(--ny-gold);
     line-height: 0;
 }
@@ -64,7 +64,7 @@ body.newyear ::selection {
 .ny-letter-label {
     font-family: 'Playfair Display', serif;
     font-style: italic;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     letter-spacing: 0.12em;
     color: var(--ny-gold);
 }
@@ -72,9 +72,9 @@ body.newyear ::selection {
     margin-top: 6px;
     font-family: 'Noto Serif JP', serif;
     font-weight: 400;
-    font-size: clamp(1.3rem, 3vw, 1.6rem);
-    letter-spacing: 0.3em;
-    margin-right: -0.3em;
+    font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+    letter-spacing: 0.25em;
+    margin-right: -0.25em;
     color: var(--primary-color);
 }
 .ny-letter-title::after {
@@ -89,7 +89,7 @@ body.newyear ::selection {
 .ny-letter-body {
     margin-top: 24px;
     font-family: 'Noto Serif JP', serif;
-    font-size: 0.98rem;
+    font-size: 0.9rem;
     line-height: 2.1;
     color: var(--text-main);
 }
@@ -100,7 +100,7 @@ body.newyear ::selection {
 .ny-letter-sign {
     margin-top: 26px;
     font-family: 'Noto Serif JP', serif;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     letter-spacing: 0.15em;
     color: var(--text-muted);
 }
@@ -143,7 +143,7 @@ body.newyear ::selection {
 
 @media (max-width: 768px) {
     .ny-letter-card { padding: 46px 26px 36px; }
-    .ny-letter-body { font-size: 0.92rem; line-height: 1.9; }
+    .ny-letter-body { font-size: 0.82rem; line-height: 1.9; }
     .ny-letter-body p + p { margin-top: 0.9em; }
 }
 
@@ -209,13 +209,13 @@ body.newyear .header .logo { position: relative; }
 .ny-footer-fan svg { width: 100%; height: auto; }
 .ny-footer-main {
     font-family: 'Noto Serif JP', serif;
-    font-size: 1rem;
+    font-size: 0.9rem;
     letter-spacing: 0.4em;
     margin-right: -0.4em;
 }
 .ny-footer-sub {
     margin-top: 6px;
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     letter-spacing: 0.08em;
     opacity: 0.85;
 }
