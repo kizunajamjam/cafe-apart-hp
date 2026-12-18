@@ -1,6 +1,9 @@
 /**
  * cafe apart - New Year (正月版)
- * 下の期間（日本時間）だけ、サイトに大人しめの和の飾り（金箔・水引・梅・初日の出）を追加する。
+ * 下の期間（日本時間）だけ、サイトを年賀状のような構成にする。
+ *   - トップの写真の上: いつもの英語のキャッチコピーの代わりに、初日の出の輪と縦書きの「謹賀新年」
+ *   - トップのすぐ下: 「新春のごあいさつ」の欄（年末年始の営業案内も NOTICE に書けばここに出る）
+ *   - そのほか: 金箔・水引・梅・扇の控えめな飾り
  * 期間外は何もしないので、読み込まれていても見た目は変わらない。
  *
  *   年末   12/26 〜 12/31 : あいさつは「良いお年をお迎えください」
@@ -16,6 +19,10 @@
     var NY_END = '2027-01-15T23:59:59+09:00';
     var YEAR = 2027;
 
+    // 年末年始の営業案内。空のままなら「ごあいさつ」欄に案内は出ない。
+    // 例: [['12/31 (木)', '17:00 まで'], ['1/1 (金) 〜 1/3 (日)', 'お休み'], ['1/4 (月)', '通常営業']]
+    var NOTICE = [];
+
     var now = Date.now();
     var phase = null;
     if (now >= new Date(YEAREND_START).getTime() && now < new Date(NEWYEAR_START).getTime()) phase = 'yearend';
@@ -24,14 +31,30 @@
     if (!phase) return;
 
     var TEXT = phase === 'newyear' ? {
-        greetingJa: '謹賀新年',
-        greetingEn: 'Happy New Year ' + YEAR,
+        heroMain: '謹賀新年',
+        heroDate: '二〇二七年 元旦',
+        heroEn: 'Happy New Year ' + YEAR,
+        letterLabel: 'New Year Greetings',
+        letterTitle: '新春のごあいさつ',
+        letter: [
+            '旧年中は cafe apart をご愛顧いただき、誠にありがとうございました。',
+            '本年も、本通りから一歩だけ裏の小さな居場所で、皆さまのお越しをお待ちしております。',
+            '皆さまにとって、穏やかで実り多き一年となりますように。'
+        ],
         news: ['謹賀新年 — 本年もよろしくお願いいたします', 'A Happy New Year ' + YEAR],
         footerMain: '謹賀新年',
         footerSub: '本年も cafe apart をどうぞよろしくお願いいたします'
     } : {
-        greetingJa: '良いお年をお迎えください',
-        greetingEn: 'See you in ' + YEAR,
+        heroMain: '良いお年を',
+        heroDate: '二〇二六年 歳末',
+        heroEn: 'See you in ' + YEAR,
+        letterLabel: 'Year-End Greetings',
+        letterTitle: '歳末のごあいさつ',
+        letter: [
+            '本年も cafe apart にお越しいただき、誠にありがとうございました。',
+            '来る年も、変わらぬ居心地とおいしい一杯でお待ちしております。',
+            'どうぞ良いお年をお迎えください。'
+        ],
         news: ['本年もありがとうございました — 良いお年をお迎えください', 'Wishing you a wonderful ' + YEAR],
         footerMain: '良いお年を',
         footerSub: '本年も cafe apart をご利用いただき、ありがとうございました'
@@ -53,22 +76,13 @@
     }
     var PLUM_GOLD = plumSVG('currentColor', 'rgba(255,255,255,.55)');
 
-    // 初日の出: 水平線から昇るお日さまと光、下に霞 (かすみ) の線
-    var SUNRISE_SVG =
-        '<svg viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">' +
-        '<path d="M20 24 A12 12 0 0 1 44 24"/>' +
-        (function () {
-            var r = '';
-            for (var k = 0; k <= 6; k++) {
-                var a = Math.PI + k * Math.PI / 6;
-                r += '<path d="M' + (32 + Math.cos(a) * 15.5).toFixed(1) + ' ' + (24 + Math.sin(a) * 15.5).toFixed(1) +
-                    'L' + (32 + Math.cos(a) * 20).toFixed(1) + ' ' + (24 + Math.sin(a) * 20).toFixed(1) + '"/>';
-            }
-            return r;
-        })() +
-        '<path d="M6 24 H58"/>' +
-        '<path d="M14 29 H30 M36 29 H50" opacity=".7"/>' +
-        '<path d="M22 33 H42" opacity=".45"/>' +
+    // 霞 (かすみ): 日本画の雲のような、角の丸い横長の帯を重ねた線
+    var KASUMI_SVG =
+        '<svg viewBox="0 0 220 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="M30 8 H118 a5 5 0 0 1 0 10 H70"/>' +
+        '<path d="M96 13 H188 a5 5 0 0 1 0 10 H140" opacity=".75"/>' +
+        '<path d="M8 18 H60" opacity=".55"/>' +
+        '<path d="M150 5 H206" opacity=".5"/>' +
         '</svg>';
 
     // 扇 (末広がりで縁起が良い)
@@ -198,20 +212,87 @@
         requestAnimationFrame(tick);
     }
 
-    /* ---------- ヒーロー: あいさつ ---------- */
+    /* ---------- ヒーロー: 年賀状のような構成 ----------
+       初日の出の輪の中に縦書きの「謹賀新年」、横に日付と落款 (はんこ)。
+       いつものキャッチコピーは画面からは隠すが、読み上げ・検索用に残しておく */
 
-    function addGreeting() {
-        var inner = document.querySelector('.hero-inner');
-        if (!inner) return;
-        var box = el('div', 'ny-greeting',
-            '<span class="ny-greeting-sun">' + SUNRISE_SVG + '</span>' +
-            '<p class="ny-greeting-ja"></p>' +
-            '<p class="ny-greeting-en"><span class="ny-line"></span><span class="ny-greeting-en-text"></span><span class="ny-line"></span></p>');
-        box.removeAttribute('aria-hidden');
-        box.querySelector('.ny-greeting-sun').setAttribute('aria-hidden', 'true');
-        box.querySelector('.ny-greeting-ja').textContent = TEXT.greetingJa;
-        box.querySelector('.ny-greeting-en-text').textContent = TEXT.greetingEn;
-        inner.appendChild(box);
+    function addHeroCard() {
+        var content = document.querySelector('.hero-content');
+        if (!content) return;
+        var card = el('div', 'ny-hero',
+            '<div class="ny-hero-sun">' +
+                '<span class="ny-hero-ring"></span>' +
+                '<p class="ny-hero-main"></p>' +
+                '<div class="ny-hero-side"><p class="ny-hero-date"></p><span class="ny-hero-seal">cafe<br>apart</span></div>' +
+            '</div>' +
+            '<span class="ny-hero-kasumi">' + KASUMI_SVG + '</span>' +
+            '<p class="ny-hero-en"><span class="ny-line"></span><span class="ny-hero-en-text"></span><span class="ny-line"></span></p>' +
+            '<p class="ny-hero-sub">Coffee &amp; Tea in Ibaraki</p>');
+        card.removeAttribute('aria-hidden');
+        ['.ny-hero-ring', '.ny-hero-seal', '.ny-hero-kasumi', '.ny-hero-sub'].forEach(function (sel) {
+            card.querySelector(sel).setAttribute('aria-hidden', 'true');
+        });
+        card.querySelector('.ny-hero-main').textContent = TEXT.heroMain;
+        card.querySelector('.ny-hero-date').textContent = TEXT.heroDate;
+        card.querySelector('.ny-hero-en-text').textContent = TEXT.heroEn;
+        content.appendChild(card);
+    }
+
+    /* ---------- トップのすぐ下: ごあいさつの欄 ---------- */
+
+    function addLetter() {
+        var hero = document.querySelector('.hero');
+        if (!hero) return;
+        var section = document.createElement('section');
+        section.className = 'ny-letter section';
+        section.id = 'greetings';
+        section.innerHTML =
+            '<div class="container">' +
+                '<div class="ny-letter-card">' +
+                    '<span class="ny-letter-plum" aria-hidden="true">' + PLUM_GOLD + '</span>' +
+                    '<p class="ny-letter-label"></p>' +
+                    '<h2 class="ny-letter-title"></h2>' +
+                    '<div class="ny-letter-body"></div>' +
+                    '<p class="ny-letter-sign">cafe apart　スタッフ一同</p>' +
+                '</div>' +
+            '</div>';
+        section.querySelector('.ny-letter-label').textContent = TEXT.letterLabel;
+        section.querySelector('.ny-letter-title').textContent = TEXT.letterTitle;
+        var body = section.querySelector('.ny-letter-body');
+        TEXT.letter.forEach(function (line) {
+            var p = document.createElement('p');
+            p.textContent = line;
+            body.appendChild(p);
+        });
+
+        if (NOTICE.length) {
+            var box = document.createElement('div');
+            box.className = 'ny-notice';
+            box.innerHTML = '<p class="ny-notice-title">年末年始の営業について</p><dl></dl>';
+            var dl = box.querySelector('dl');
+            NOTICE.forEach(function (row) {
+                var dt = document.createElement('dt'); dt.textContent = row[0];
+                var dd = document.createElement('dd'); dd.textContent = row[1];
+                dl.appendChild(dt); dl.appendChild(dd);
+            });
+            section.querySelector('.ny-letter-card').insertBefore(box, section.querySelector('.ny-letter-sign'));
+        }
+
+        // お見舞いメッセージなどがあればその後ろ、なければヒーローの直後
+        var after = hero;
+        var sympathy = document.getElementById('sympathy');
+        if (sympathy && sympathy.parentNode === hero.parentNode) after = sympathy;
+        after.after(section);
+
+        // 画面に入ったらふわっと出す (script.js の .content-fade は先に登録済みなので自前で)
+        var card = section.querySelector('.ny-letter-card');
+        if ('IntersectionObserver' in window && !reduceMotion) {
+            card.classList.add('ny-fade');
+            var io = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) { card.classList.add('ny-visible'); io.disconnect(); }
+            }, { threshold: 0.15 });
+            io.observe(card);
+        }
     }
 
     /* ---------- そのほかの小さな飾り ---------- */
@@ -225,6 +306,24 @@
         document.querySelectorAll('.section-title').forEach(function (title) {
             title.insertBefore(el('span', 'ny-title-plum', PLUM_GOLD), title.firstChild);
         });
+
+        // ナビの先頭に、ごあいさつ欄へのリンクを足す
+        var nav = document.querySelector('.nav-menu ul');
+        if (nav) {
+            var li = document.createElement('li');
+            li.className = 'ny-nav';
+            li.innerHTML = '<a></a>';
+            // 確認用ページ (<base href="../">) でもこのページの中に飛ぶよう、パスごと指定する
+            li.firstChild.setAttribute('href', location.pathname + location.search + '#greetings');
+            li.firstChild.textContent = phase === 'newyear' ? 'New Year' : 'Greetings';
+            li.firstChild.addEventListener('click', function () {
+                var btn = document.getElementById('mobile-menu-btn');
+                var menu = document.querySelector('.nav-menu');
+                if (btn) btn.classList.remove('active');
+                if (menu) menu.classList.remove('active');
+            });
+            nav.insertBefore(li, nav.firstChild);
+        }
 
         // ニュースの流れる帯に一言
         document.querySelectorAll('.news-content').forEach(function (content) {
@@ -262,7 +361,8 @@
             hero.appendChild(el('div', 'ny-mizuhiki', mizuhikiSVG()));
             addGoldLeaf(hero);
         }
-        addGreeting();
+        addHeroCard();
+        addLetter();
         addDetails();
     }
 
