@@ -92,7 +92,10 @@ body.newyear ::selection {
     font-size: 0.98rem;
     line-height: 2.1;
     color: var(--text-main);
-    text-wrap: pretty;  /* 行末に1〜2文字だけ残らないように */
+}
+/* 文節ごとのかたまり。改行はかたまりの間でだけ起きる (newyear.js の setPhrases) */
+.ny-phrase {
+    display: inline-block;
 }
 .ny-letter-sign {
     margin-top: 26px;
@@ -140,8 +143,8 @@ body.newyear ::selection {
 
 @media (max-width: 768px) {
     .ny-letter-card { padding: 46px 26px 36px; }
-    .ny-letter-body { font-size: 0.92rem; text-align: left; }
-    .ny-letter-body p + p { margin-top: 0.6em; }
+    .ny-letter-body { font-size: 0.92rem; line-height: 1.9; }
+    .ny-letter-body p + p { margin-top: 0.9em; }
 }
 
 /* ---------- 梅 (見出し・ロゴ・読み込み画面) ---------- */

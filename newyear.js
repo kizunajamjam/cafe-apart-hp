@@ -30,28 +30,30 @@
     if (window.NY_PREVIEW) phase = window.NY_PREVIEW === 'yearend' ? 'yearend' : 'newyear';
     if (!phase) return;
 
+    // ごあいさつ文とフッターの一言は「/」で文節に区切っておく。
+    // 改行はこの区切りのところでだけ起きるので、スマホでも言葉の途中で折り返さない
     var TEXT = phase === 'newyear' ? {
         letterLabel: 'New Year Greetings',
         letterTitle: '新春のごあいさつ',
         letter: [
-            '旧年中は cafe apart をご愛顧いただき、誠にありがとうございました。',
-            '本年も、本通りから一歩だけ裏の小さな居場所で、皆さまのお越しをお待ちしております。',
-            '皆さまにとって、穏やかで実り多き一年となりますように。'
+            '旧年中は cafe apart を/ご愛顧いただき、/誠に/ありがとうございました。',
+            '本年も、/本通りから/一歩だけ裏の/小さな居場所で、/皆さまの/お越しを/お待ちしております。',
+            '皆さまにとって、/穏やかで/実り多き/一年と/なりますように。'
         ],
         news: ['謹賀新年 — 本年もよろしくお願いいたします', 'A Happy New Year ' + YEAR],
         footerMain: '謹賀新年',
-        footerSub: '本年も cafe apart をどうぞよろしくお願いいたします'
+        footerSub: '本年も cafe apart を/どうぞ/よろしく/お願いいたします'
     } : {
         letterLabel: 'Year-End Greetings',
         letterTitle: '歳末のごあいさつ',
         letter: [
-            '本年も cafe apart にお越しいただき、誠にありがとうございました。',
-            '来る年も、変わらぬ居心地とおいしい一杯でお待ちしております。',
-            'どうぞ良いお年をお迎えください。'
+            '本年も cafe apart に/お越しいただき、/誠に/ありがとうございました。',
+            '来る年も、/変わらぬ居心地と/おいしい一杯で/お待ちしております。',
+            'どうぞ/良いお年を/お迎えください。'
         ],
         news: ['本年もありがとうございました — 良いお年をお迎えください', 'Wishing you a wonderful ' + YEAR],
         footerMain: '良いお年を',
-        footerSub: '本年も cafe apart をご利用いただき、ありがとうございました'
+        footerSub: '本年も cafe apart を/ご利用いただき、/ありがとうございました'
     };
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,6 +87,16 @@
             '<circle cx="' + cx + '" cy="' + cy + '" r="1.3" fill="currentColor"/></svg>';
     })();
 
+    // 「/」で区切った文を、文節ごとの折り返さない <span> にして入れる
+    function setPhrases(node, text) {
+        text.split('/').forEach(function (part) {
+            var span = document.createElement('span');
+            span.className = 'ny-phrase';
+            span.textContent = part;
+            node.appendChild(span);
+        });
+    }
+
     function el(tag, className, html) {
         var node = document.createElement(tag);
         node.className = className;
@@ -116,7 +128,7 @@
         var body = section.querySelector('.ny-letter-body');
         TEXT.letter.forEach(function (line) {
             var p = document.createElement('p');
-            p.textContent = line;
+            setPhrases(p, line);
             body.appendChild(p);
         });
 
@@ -199,7 +211,7 @@
             box.removeAttribute('aria-hidden');
             box.querySelector('.ny-footer-fan').setAttribute('aria-hidden', 'true');
             box.querySelector('.ny-footer-main').textContent = TEXT.footerMain;
-            box.querySelector('.ny-footer-sub').textContent = TEXT.footerSub;
+            setPhrases(box.querySelector('.ny-footer-sub'), TEXT.footerSub);
             container.insertBefore(box, container.firstChild);
         }
 
