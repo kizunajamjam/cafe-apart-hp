@@ -1,13 +1,13 @@
 /**
  * cafe apart - New Year (正月版)
- * 下の期間（日本時間）だけ、サイトを年賀状のような構成にする。
- *   - トップの写真の上: いつもの英語のキャッチコピーの代わりに、初日の出の輪と縦書きの「謹賀新年」
- *   - トップのすぐ下: 「新春のごあいさつ」の欄（年末年始の営業案内も NOTICE に書けばここに出る）
- *   - そのほか: 金箔・水引・梅・扇の控えめな飾り
+ * 下の期間（日本時間）だけ、シンプルな正月の要素を追加する。トップの写真にはなにも重ねない。
+ *   - トップの写真のすぐ下: 年賀状のような「ごあいさつ」の欄（年末年始の営業案内も NOTICE に書けばここに出る）
+ *   - ナビの先頭に、ごあいさつ欄へのリンク
+ *   - 見出し・ロゴ・読み込み画面に小さな金の梅、流れる帯とフッターに一言
  * 期間外は何もしないので、読み込まれていても見た目は変わらない。
  *
- *   年末   12/26 〜 12/31 : あいさつは「良いお年をお迎えください」
- *   正月    1/1  〜  1/15 : あいさつは「謹賀新年」（関西の松の内まで）
+ *   年末   12/26 〜 12/31 : 「歳末のごあいさつ」
+ *   正月    1/1  〜  1/15 : 「新春のごあいさつ」（関西の松の内まで）
  *
  * window.NY_PREVIEW = 'newyear' または 'yearend' にすると期間外でもその表示にする（確認用）。
  * 公開するときは index.html に newyear.css と newyear.js を読み込む2行を足す。
@@ -31,9 +31,6 @@
     if (!phase) return;
 
     var TEXT = phase === 'newyear' ? {
-        heroMain: '謹賀新年',
-        heroDate: '二〇二七年 元旦',
-        heroEn: 'Happy New Year ' + YEAR,
         letterLabel: 'New Year Greetings',
         letterTitle: '新春のごあいさつ',
         letter: [
@@ -45,9 +42,6 @@
         footerMain: '謹賀新年',
         footerSub: '本年も cafe apart をどうぞよろしくお願いいたします'
     } : {
-        heroMain: '良いお年を',
-        heroDate: '二〇二六年 歳末',
-        heroEn: 'See you in ' + YEAR,
         letterLabel: 'Year-End Greetings',
         letterTitle: '歳末のごあいさつ',
         letter: [
@@ -62,7 +56,7 @@
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ---------- 絵のパーツ (細い線だけのミニマルな絵) ---------- */
+    /* ---------- 絵のパーツ ---------- */
 
     // 梅の花: 丸い花びら5枚と、まん中の小さな花芯
     function plumSVG(petal, core) {
@@ -75,15 +69,6 @@
             '<circle cx="12" cy="12" r="2.6" fill="' + core + '"/></svg>';
     }
     var PLUM_GOLD = plumSVG('currentColor', 'rgba(255,255,255,.55)');
-
-    // 霞 (かすみ): 日本画の雲のような、角の丸い横長の帯を重ねた線
-    var KASUMI_SVG =
-        '<svg viewBox="0 0 220 26" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true">' +
-        '<path d="M30 8 H118 a5 5 0 0 1 0 10 H70"/>' +
-        '<path d="M96 13 H188 a5 5 0 0 1 0 10 H140" opacity=".75"/>' +
-        '<path d="M8 18 H60" opacity=".55"/>' +
-        '<path d="M150 5 H206" opacity=".5"/>' +
-        '</svg>';
 
     // 扇 (末広がりで縁起が良い)
     var FAN_SVG = (function () {
@@ -100,142 +85,12 @@
             '<circle cx="' + cx + '" cy="' + cy + '" r="1.3" fill="currentColor"/></svg>';
     })();
 
-    // ヒーロー上端の水引。紅・金・白の3本の細い紐がゆるく波打ち、ところどころに梅の花
-    function mizuhikiSVG() {
-        var W = 1200, H = 30, MID = 13, WAVE = 300;
-        var cords = [['#a33a45', -3.2, 0], ['#c2a878', 0, 0.35], ['#efe9dc', 3.2, 0.7]];
-        var paths = '';
-        cords.forEach(function (c) {
-            var d = '';
-            for (var x = -10; x <= W + 10; x += 6) {
-                var y = MID + c[1] + 2.6 * Math.sin((x / WAVE) * Math.PI * 2 + c[2]);
-                d += (d ? 'L' : 'M') + x + ' ' + y.toFixed(2);
-            }
-            paths += '<path d="' + d + '" stroke="' + c[0] + '"/>';
-        });
-        var flowers = '';
-        for (var n = 0; n * WAVE < W + WAVE; n++) {
-            var fx = n * WAVE + WAVE / 2, fy = MID + 2.6 * Math.sin(Math.PI + 0.35);
-            var white = n % 2 === 0;
-            flowers += '<g transform="translate(' + (fx - 10.2) + ' ' + (fy - 10.2).toFixed(1) + ') scale(.85)">' +
-                plumSVG(white ? '#f3eee4' : '#b8434f', '#c2a878').replace('<svg viewBox="0 0 24 24" aria-hidden="true">', '').replace('</svg>', '') +
-                '</g>';
-        }
-        return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' +
-            '<g stroke-width="1.6" stroke-linecap="round" fill="none">' + paths + '</g>' + flowers + '</svg>';
-    }
-
     function el(tag, className, html) {
         var node = document.createElement(tag);
         node.className = className;
         if (html) node.innerHTML = html;
         node.setAttribute('aria-hidden', 'true');
         return node;
-    }
-
-    /* ---------- ヒーロー: ゆっくり舞う金箔 ---------- */
-
-    function addGoldLeaf(hero) {
-        if (reduceMotion) return;
-        var canvas = el('canvas', 'ny-gold');
-        hero.appendChild(canvas);
-        var ctx = canvas.getContext('2d');
-        var leaves = [];
-        var golds = ['#e3cc96', '#c9ad73', '#f0e0b4', '#b89a5e'];
-        var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        function resize() {
-            w = hero.clientWidth; h = hero.clientHeight;
-            canvas.width = w * dpr; canvas.height = h * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var count = Math.round(Math.min(60, w / 20));
-            while (leaves.length < count) leaves.push(newLeaf(true));
-            leaves.length = count;
-        }
-        function newLeaf(anywhere) {
-            var s = 1.6 + Math.random() * 3.6;
-            // 金箔らしく、少しいびつな四角形
-            var pts = [];
-            for (var k = 0; k < 4; k++) {
-                var a = k * Math.PI / 2 + Math.PI / 4 + (Math.random() - 0.5) * 0.7;
-                var r = s * (0.7 + Math.random() * 0.5);
-                pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-            }
-            return {
-                x: Math.random() * w,
-                y: anywhere ? Math.random() * h : -8,
-                pts: pts,
-                rot: Math.random() * Math.PI * 2,
-                vr: (Math.random() - 0.5) * 0.03,
-                flip: Math.random() * Math.PI * 2,
-                vy: 0.18 + Math.random() * 0.35,
-                drift: Math.random() * Math.PI * 2,
-                a: 0.45 + Math.random() * 0.45,
-                color: golds[Math.floor(Math.random() * golds.length)]
-            };
-        }
-        var visible = true;
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(hero);
-        }
-        function tick() {
-            if (visible && !document.hidden) {
-                ctx.clearRect(0, 0, w, h);
-                for (var i = 0; i < leaves.length; i++) {
-                    var f = leaves[i];
-                    f.drift += 0.008;
-                    f.flip += 0.03;
-                    f.rot += f.vr;
-                    f.y += f.vy;
-                    f.x += Math.sin(f.drift) * 0.3;
-                    if (f.y > h + 8) leaves[i] = newLeaf(false);
-                    // ひらひら裏返るように、縦につぶしながら明るさも変える
-                    var squash = Math.cos(f.flip);
-                    ctx.save();
-                    ctx.translate(f.x, f.y);
-                    ctx.rotate(f.rot);
-                    ctx.scale(1, 0.25 + 0.75 * Math.abs(squash));
-                    ctx.globalAlpha = f.a * (0.55 + 0.45 * Math.abs(squash));
-                    ctx.beginPath();
-                    ctx.moveTo(f.pts[0][0], f.pts[0][1]);
-                    for (var k = 1; k < 4; k++) ctx.lineTo(f.pts[k][0], f.pts[k][1]);
-                    ctx.closePath();
-                    ctx.fillStyle = f.color;
-                    ctx.fill();
-                    ctx.restore();
-                }
-            }
-            requestAnimationFrame(tick);
-        }
-        resize();
-        window.addEventListener('resize', resize);
-        requestAnimationFrame(tick);
-    }
-
-    /* ---------- ヒーロー: 年賀状のような構成 ----------
-       初日の出の輪の中に縦書きの「謹賀新年」、横に日付と落款 (はんこ)。
-       いつものキャッチコピーは画面からは隠すが、読み上げ・検索用に残しておく */
-
-    function addHeroCard() {
-        var content = document.querySelector('.hero-content');
-        if (!content) return;
-        var card = el('div', 'ny-hero',
-            '<div class="ny-hero-sun">' +
-                '<span class="ny-hero-ring"></span>' +
-                '<p class="ny-hero-main"></p>' +
-                '<div class="ny-hero-side"><p class="ny-hero-date"></p><span class="ny-hero-seal">cafe<br>apart</span></div>' +
-            '</div>' +
-            '<span class="ny-hero-kasumi">' + KASUMI_SVG + '</span>' +
-            '<p class="ny-hero-en"><span class="ny-line"></span><span class="ny-hero-en-text"></span><span class="ny-line"></span></p>' +
-            '<p class="ny-hero-sub">Coffee &amp; Tea in Ibaraki</p>');
-        card.removeAttribute('aria-hidden');
-        ['.ny-hero-ring', '.ny-hero-seal', '.ny-hero-kasumi', '.ny-hero-sub'].forEach(function (sel) {
-            card.querySelector(sel).setAttribute('aria-hidden', 'true');
-        });
-        card.querySelector('.ny-hero-main').textContent = TEXT.heroMain;
-        card.querySelector('.ny-hero-date').textContent = TEXT.heroDate;
-        card.querySelector('.ny-hero-en-text').textContent = TEXT.heroEn;
-        content.appendChild(card);
     }
 
     /* ---------- トップのすぐ下: ごあいさつの欄 ---------- */
@@ -355,13 +210,6 @@
 
     function init() {
         document.body.classList.add('newyear', 'ny-' + phase);
-        var hero = document.querySelector('.hero');
-        if (hero) {
-            hero.appendChild(el('div', 'ny-tint'));
-            hero.appendChild(el('div', 'ny-mizuhiki', mizuhikiSVG()));
-            addGoldLeaf(hero);
-        }
-        addHeroCard();
         addLetter();
         addDetails();
     }
